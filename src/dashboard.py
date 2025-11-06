@@ -81,7 +81,7 @@ st.markdown("### Machine Learning Analysis of Manhattan & Brooklyn")
 st.sidebar.title("📊 Navigation")
 page = st.sidebar.radio(
     "Select Page",
-    ["🏠 Overview", "📈 Model Performance", "🌳 Carbon Analysis", "🎯 Priority Zones", "🗺️ Spatial Maps", "📚 Methodology"]
+    ["🏠 Overview", "📈 Model Performance", "🌳 Carbon Analysis", "🎯 Priority Zones", "🗺️ Spatial Maps"]
 )
 
 st.sidebar.markdown("---")
@@ -338,37 +338,7 @@ elif page == "📈 Model Performance":
     - Diagonal values (bold) show correct classifications
     """)
     
-    # Per-class Performance
-    st.markdown("### 📊 Per-Class Performance")
     
-    perf_data = {
-        'Class': ['Vegetation', 'Water', 'Built-up', 'Bare/Open'],
-        'Precision': [0.38, 0.71, 0.73, 0.07],
-        'Recall': [0.32, 0.55, 0.87, 0.00],
-        'F1-Score': [0.34, 0.62, 0.80, 0.00]
-    }
-    perf_df = pd.DataFrame(perf_data)
-    
-    fig = go.Figure()
-    
-    for metric in ['Precision', 'Recall', 'F1-Score']:
-        fig.add_trace(go.Bar(
-            name=metric,
-            x=perf_df['Class'],
-            y=perf_df[metric],
-            text=perf_df[metric].round(2),
-            textposition='auto'
-        ))
-    
-    fig.update_layout(
-        title='Per-Class Performance Metrics',
-        xaxis_title='Class',
-        yaxis_title='Score',
-        barmode='group',
-        yaxis=dict(range=[0, 1])
-    )
-    
-    st.plotly_chart(fig, use_container_width=True)
 
 # ==============================================================================
 # PAGE 3: CARBON ANALYSIS
@@ -521,7 +491,7 @@ elif page == "🎯 Priority Zones":
     st.info("🎯 Areas identified for targeted green infrastructure investment based on high heat, low vegetation, and urban density")
     
     # Load priority zones data
-    priority_csv = OUTPUTS_DIR / 'analysis' / 'priority_zones_summary.csv'
+    priority_csv = OUTPUTS_DIR / 'analysis' / 'priority_zones_summary_masked.csv'
     recommendations_csv = OUTPUTS_DIR / 'analysis' / 'intervention_recommendations.csv'
     
     if priority_csv.exists() and recommendations_csv.exists():
@@ -586,20 +556,52 @@ elif page == "🎯 Priority Zones":
         interactive_map_path = OUTPUTS_DIR / 'maps' / 'priority_zones_interactive.html'
         
         if interactive_map_path.exists():
+            st.info("📍 The interactive map is best viewed in a full browser window for optimal performance.")
+            
+            # Read the map file for download
             with open(interactive_map_path, 'r', encoding='utf-8') as f:
                 map_html = f.read()
             
-            st.components.v1.html(map_html, height=600, scrolling=True)
+            col1, col2 = st.columns([2, 1])
             
-            st.download_button(
-                label="📥 Download Full Interactive Map (HTML)",
-                data=map_html,
-                file_name="nyc_priority_zones_map.html",
-                mime="text/html",
-                help="Download to open in full browser for better navigation"
-            )
+            with col1:
+                st.download_button(
+                    label="📥 Download Interactive Map (HTML)",
+                    data=map_html,
+                    file_name="nyc_priority_zones_interactive_map.html",
+                    mime="text/html",
+                    help="Download and open in your browser for full interactivity"
+                )
+            
+            with col2:
+                st.markdown("""
+                **How to view:**
+                1. Click download button
+                2. Open the HTML file in your browser
+                3. Interact with layers, markers, and zoom
+                """)
+            
+            # Show preview using iframe (may not work in all cases)
+            st.markdown("#### Map Preview")
+            st.info("⚠️ If the map doesn't load below, please download and open the HTML file in your browser.")
+            
+            # Try to embed with iframe
+            try:
+                with st.expander("📍 View Map Preview (Click to expand)", expanded=False):
+                    # Create a simpler iframe that might work better
+                    iframe_html = f'''
+                    <iframe src="data:text/html;charset=utf-8,{map_html}" 
+                            width="100%" 
+                            height="600" 
+                            style="border:2px solid #ddd; border-radius:5px;">
+                    </iframe>
+                    '''
+                    st.components.v1.html(iframe_html, height=620, scrolling=False)
+            except Exception as e:
+                st.warning(f"Map preview unavailable. Please download the map to view it. Error: {e}")
+            
         else:
-            st.warning("Interactive map not found. Run create_priority_map.py to generate it.")
+            st.error("Interactive map not found. Run create_priority_map.py to generate it.")
             st.code("python src/create_priority_map.py", language="bash")
         
         st.markdown("---")

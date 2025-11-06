@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "borough_boundaries",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "boro_name": "Manhattan" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -73.91, 40.7 ], [ -73.91, 40.882 ], [ -74.02, 40.882 ], [ -74.02, 40.7 ], [ -73.91, 40.7 ] ] ] } },
+{ "type": "Feature", "properties": { "boro_name": "Brooklyn" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -73.833, 40.573 ], [ -73.833, 40.739 ], [ -74.042, 40.739 ], [ -74.042, 40.573 ], [ -73.833, 40.573 ] ] ] } }
+]
+}
